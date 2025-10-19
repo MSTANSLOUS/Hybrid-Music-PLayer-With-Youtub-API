@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WaveStream • Premium Music</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        :root {
+            --primary: #ff2e63;
+            --primary-dark: #e02654;
+            --secondary: #08d9d6;
+            --background: #0a0a0a;
+            --surface: #1a1a1a;
+            --surface-light: #2a2a2a;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --text-tertiary: #707070;
+            --error: #ff1744;
+            --success: #00e676;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: var(--background);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Styles */
+        .app-header {
+            position: sticky;
+            top: 0;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--surface);
+            border: none;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .icon-btn:hover {
+            background: var(--surface-light);
+            transform: scale(1.05);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* MODALS */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, var(--surface), var(--surface-light));
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 400px;
+            width: 90%;
+            border: 2px solid var(--primary);
+            box-shadow: 0 20px 40px rgba(255, 46, 99, 0.3);
+            animation: modalPop 0.3s ease-out;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .close-btn:hover {
+            color: var(--primary);
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--text-primary);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 46, 99, 0.4);
+        }
+
+        /* PROFILE MODAL SPECIFIC */
+        .profile-info {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .profile-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .profile-email {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: var(--surface);
+            border-radius: 12px;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        /* NOTIFICATIONS MODAL SPECIFIC */
+        .notification-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: var(--surface);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .notification-item:hover {
+            background: var(--surface-light);
+            transform: translateX(5px);
+        }
+
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .notification-time {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* Search Section */
+        .search-section {
+            padding: 20px 16px;
+        }
+
+        .search-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            display: flex;
+            background: var(--surface);
+            border-radius: 24px;
+            overflow: hidden;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255, 46, 99, 0.2);
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 14px 20px;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 16px;
+            outline: none;
+        }
+
+        .search-input::placeholder {
+            color: var(--text-tertiary);
+        }
+
+        .search-btn {
+            padding: 0 20px;
+            background: var(--primary);
+            border: none;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .search-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Categories */
+        .categories {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 8px 0;
+            scrollbar-width: none;
+        }
+
+        .categories::-webkit-scrollbar {
+            display: none;
+        }
+
+        .category {
+            padding: 8px 16px;
+            background: var(--surface);
+            border-radius: 20px;
+            font-size: 14px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        .category.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .category:hover {
+            background: var(--surface-light);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 0 16px 20px;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            margin-bottom: 16px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Videos Grid */
+        .videos-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .video-card {
+            background: var(--surface);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .video-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        }
+
+        .thumbnail-container {
+            position: relative;
+            aspect-ratio: 16/9;
+            overflow: hidden;
+        }
+
+        .thumbnail {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .video-card:hover .thumbnail {
+            transform: scale(1.05);
+        }
+
+        .duration {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .video-info {
+            padding: 12px;
+        }
+
+        .video-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .video-meta {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .channel-name {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .channel-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--surface-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+        }
+
+        /* Player */
+        .player-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #000;
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+        }
+
+        .player-header {
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent);
+        }
+
+        .back-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+        }
+
+        .player-title {
+            flex: 1;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .video-player {
+            flex: 1;
+            width: 100%;
+            border: none;
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-left: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 16px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Error Message */
+        .error-message {
+            display: none;
+            background: var(--surface);
+            border-left: 4px solid var(--error);
+            padding: 16px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        /* Empty State */
+        .empty-state {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        /* Download Button */
+        .download-btn {
+            position: absolute;
+            bottom: 16px;
+            left: 16px;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .download-btn:hover {
+            background: #00c764;
+            transform: scale(1.05);
+        }
+
+        /* Animations */
+        @keyframes modalPop {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .video-card {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        /* Responsive Design */
+        @media (min-width: 640px) {
+            .videos-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .app-container {
+                max-width: 640px;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .videos-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .app-container {
+                max-width: 768px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .videos-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            .app-container {
+                max-width: 1024px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-music"></i>
+            </div>
+            <span>MS~STANSLOUS</span>
+        </div>
+        <div class="header-actions">
+            <button class="icon-btn" onclick="showNotifications()">
+                <i class="fas fa-bell"></i>
+                <div class="notification-badge">3</div>
+            </button>
+            <button class="icon-btn" onclick="showProfile()">
+                <i class="fas fa-user"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Search Section -->
+    <section class="search-section">
+        <div class="search-container">
+            <div class="search-box">
+                <input type="text" class="search-input" id="searchInput" placeholder="Search for songs, artists, or albums...">
+                <button class="search-btn" id="searchButton">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="categories">
+            <div class="category active">All</div>
+            <div class="category">Music</div>
+            <div class="category">Pop</div>
+            <div class="category">Hip Hop</div>
+            <div class="category">Rock</div>
+            <div class="category">Electronic</div>
+            <div class="category">R&B</div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <h2 class="section-title">Trending Now</h2>
+
+        <!-- Videos Grid -->
+        <div class="videos-grid" id="videosGrid">
+            <!-- Videos will be dynamically inserted here -->
+        </div>
+
+        <!-- Loading State -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Finding the best music for you...</p>
+        </div>
+
+        <!-- Error Message -->
+        <div class="error-message" id="errorMessage">
+            <h3><i class="fas fa-exclamation-triangle"></i> Connection Error</h3>
+            <p>We couldn't connect to the music service. Please check your internet connection and try again.</p>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState">
+            <div class="empty-icon">
+                <i class="fas fa-music"></i>
+            </div>
+            <h3>No Music Found</h3>
+            <p>Try searching for different songs, artists, or genres</p>
+        </div>
+    </main>
+
+    <!-- Player Screen -->
+    <div class="player-screen" id="playerScreen">
+        <div class="player-header">
+            <button class="back-btn" onclick="hidePlayer()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="player-title" id="playerTitle">Now Playing</div>
+        </div>
+        <iframe class="video-player" id="videoPlayer" frameborder="0" allowfullscreen
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">
+        </iframe>
+        <button class="download-btn" onclick="downloadVideo()">
+            <i class="fas fa-download"></i> Download
+        </button>
+    </div>
+</div>
+
+<!-- Profile Modal -->
+<div class="modal" id="profileModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title">Your Profile</h2>
+            <button class="close-btn" onclick="hideProfile()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="profile-info">
+                <div class="profile-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="profile-name">Music Lover</div>
+                <div class="profile-email">user@msstanslous.com</div>
+            </div>
+            <div class="profile-stats">
+                <div class="stat-item">
+                    <div class="stat-number">127</div>
+                    <div class="stat-label">Songs Played</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">42</div>
+                    <div class="stat-label">Favorites</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">15</div>
+                    <div class="stat-label">Playlists</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">89</div>
+                    <div class="stat-label">Hours Listened</div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="hideProfile()">Close</button>
+            <button class="btn btn-primary" onclick="editProfile()">Edit Profile</button>
+        </div>
+    </div>
+</div>
+
+<!-- Notifications Modal -->
+<div class="modal" id="notificationsModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title">Notifications</h2>
+            <button class="close-btn" onclick="hideNotifications()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="notification-item">
+                <div class="notification-icon">
+                    <i class="fas fa-music"></i>
+                </div>
+                <div class="notification-content">
+                    <div class="notification-title">New Music Alert!</div>
+                    <div class="notification-time">Just now</div>
+                </div>
+            </div>
+            <div class="notification-item">
+                <div class="notification-icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <div class="notification-content">
+                    <div class="notification-title">Your favorite artist dropped a new album</div>
+                    <div class="notification-time">2 hours ago</div>
+                </div>
+            </div>
+            <div class="notification-item">
+                <div class="notification-icon">
+                    <i class="fas fa-star"></i>
+                </div>
+                <div class="notification-content">
+                    <div class="notification-title">Weekly listening report is ready</div>
+                    <div class="notification-time">1 day ago</div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="markAllAsRead()">Mark All Read</button>
+            <button class="btn btn-primary" onclick="hideNotifications()">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // YouTube API Configuration
+    const API_KEY = 'AIzaSyApchmt-U1h4jOxig1f1n-LdAnFYlCjFOY';
+
+    // DOM Elements
+    const searchInput = document.getElementById('searchInput');
+    const searchButton = document.getElementById('searchButton');
+    const videosGrid = document.getElementById('videosGrid');
+    const loadingElement = document.getElementById('loading');
+    const errorMessage = document.getElementById('errorMessage');
+    const playerScreen = document.getElementById('playerScreen');
+    const videoPlayer = document.getElementById('videoPlayer');
+    const playerTitle = document.getElementById('playerTitle');
+    const emptyState = document.getElementById('emptyState');
+    const profileModal = document.getElementById('profileModal');
+    const notificationsModal = document.getElementById('notificationsModal');
+
+    // NEW: Modal Functions
+    function showProfile() {
+        profileModal.style.display = 'flex';
+    }
+
+    function hideProfile() {
+        profileModal.style.display = 'none';
+    }
+
+    function showNotifications() {
+        notificationsModal.style.display = 'flex';
+        // Clear notification badge when opened
+        document.querySelector('.notification-badge').style.display = 'none';
+    }
+
+    function hideNotifications() {
+        notificationsModal.style.display = 'none';
+    }
+
+    function editProfile() {
+        alert('Profile editing feature would open here!');
+        hideProfile();
+    }
+
+    function markAllAsRead() {
+        alert('All notifications marked as read!');
+        hideNotifications();
+    }
+
+    // Close modals when clicking outside
+    window.addEventListener('click', function(event) {
+        if (event.target === profileModal) {
+            hideProfile();
+        }
+        if (event.target === notificationsModal) {
+            hideNotifications();
+        }
+    });
+
+    // Utility Functions
+    function getRandomDuration() {
+        const minutes = Math.floor(Math.random() * 8) + 2;
+        const seconds = Math.floor(Math.random() * 60);
+        return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    function getChannelIcon(channelName) {
+        return channelName.split(' ').map(word => word[0]).join('').toUpperCase().substring(0, 2);
+    }
+
+    function getRandomViews() {
+        const views = Math.floor(Math.random() * 1000000) + 1000;
+        if (views > 1000000) return (views / 1000000).toFixed(1) + 'M';
+        if (views > 1000) return (views / 1000).toFixed(1) + 'K';
+        return views.toString();
+    }
+
+    // Event Listeners
+    searchButton.addEventListener('click', performSearch);
+    searchInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') performSearch();
+    });
+
+    // Add click listeners to categories
+    document.querySelectorAll('.category').forEach(category => {
+        category.addEventListener('click', function() {
+            document.querySelectorAll('.category').forEach(c => c.classList.remove('active'));
+            this.classList.add('active');
+            if (searchInput.value.trim()) {
+                performSearch();
+            }
+        });
+    });
+
+    // Main Search Function
+    async function performSearch() {
+        const query = searchInput.value.trim();
+
+        if (!query) {
+            showEmptyState();
+            return;
+        }
+
+        showLoading();
+        hideError();
+        hideEmptyState();
+
+        try {
+            const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=12&q=${encodeURIComponent(query + ' music')}&key=${API_KEY}`;
+
+            const response = await fetch(searchUrl);
+
+            if (!response.ok) {
+                throw new Error(`API request failed with status ${response.status}`);
+            }
+
+            const data = await response.json();
+            displayResults(data.items);
+        } catch (error) {
+            console.error('Search error:', error);
+            showError('Failed to search videos. Please check your internet connection.');
+        } finally {
+            hideLoading();
+        }
+    }
+
+    // Display Results
+    function displayResults(videos) {
+        videosGrid.innerHTML = '';
+
+        if (!videos || videos.length === 0) {
+            showEmptyState();
+            return;
+        }
+
+        videos.forEach(video => {
+            const videoCard = document.createElement('div');
+            videoCard.className = 'video-card';
+            videoCard.innerHTML = `
+                <div class="thumbnail-container">
+                    <img src="${video.snippet.thumbnails.medium.url}"
+                         alt="${video.snippet.title}"
+                         class="thumbnail"
+                         onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIwIiBoZWlnaHQ9IjE4MCIgdmlld0JveD0iMCAwIDMyMCAxODAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIzMjAiIGhlaWdodD0iMTgwIiBmaWxsPSIjMmEyYTJhIi8+CjxwYXRoIGQ9Ik0xMjggOTBMMTEyIDk4VjgyTDEyOCA5MFoiIGZpbGw9IiM1NTU1NTUiLz4KPC9zdmc+'">
+                    <div class="duration">${getRandomDuration()}</div>
+                </div>
+                <div class="video-info">
+                    <div class="video-title">${video.snippet.title}</div>
+                    <div class="video-meta">
+                        <div class="channel-name">
+                            <div class="channel-icon">${getChannelIcon(video.snippet.channelTitle)}</div>
+                            ${video.snippet.channelTitle}
+                        </div>
+                        <div>${getRandomViews()} views</div>
+                    </div>
+                </div>
+            `;
+
+            videoCard.addEventListener('click', () => playVideo(video.id.videoId, video.snippet.title));
+            videosGrid.appendChild(videoCard);
+        });
+
+        // Add entrance animation to cards
+        setTimeout(() => {
+            document.querySelectorAll('.video-card').forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
+            });
+        }, 100);
+    }
+
+    // Player Functions
+    function playVideo(videoId, title) {
+        videoPlayer.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&playsinline=1`;
+        playerTitle.textContent = title;
+        playerScreen.style.display = 'flex';
+
+        // Hide body scroll
+        document.body.style.overflow = 'hidden';
+    }
+
+    function hidePlayer() {
+        playerScreen.style.display = 'none';
+        videoPlayer.src = '';
+
+        // Restore body scroll
+        document.body.style.overflow = 'auto';
+    }
+
+    // Download function (placeholder)
+    function downloadVideo() {
+        alert('Download functionality would be implemented here!');
+    }
+
+    // UI State Management
+    function showLoading() {
+        loadingElement.style.display = 'flex';
+        videosGrid.style.display = 'none';
+    }
+
+    function hideLoading() {
+        loadingElement.style.display = 'none';
+        videosGrid.style.display = 'grid';
+    }
+
+    function showError(message) {
+        errorMessage.querySelector('p').textContent = message;
+        errorMessage.style.display = 'block';
+    }
+
+    function hideError() {
+        errorMessage.style.display = 'none';
+    }
+
+    function showEmptyState() {
+        emptyState.style.display = 'flex';
+        videosGrid.style.display = 'none';
+    }
+
+    function hideEmptyState() {
+        emptyState.style.display = 'none';
+        videosGrid.style.display = 'grid';
+    }
+
+    // Initialize app with some trending content
+    document.addEventListener('DOMContentLoaded', function() {
+        // Load trending music on app start
+        searchInput.value = 'trending music';
+        performSearch();
+
+        // Clear the input after loading
+        setTimeout(() => {
+            searchInput.value = '';
+        }, 1000);
+    });
+</script>
+</body>
+</html>
